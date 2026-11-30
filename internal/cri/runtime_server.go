@@ -60,6 +60,14 @@ func (s *RuntimeServer) Version(ctx context.Context, req *v1.VersionRequest) (*v
 	}, nil
 }
 
+func (s *RuntimeServer) RuntimeConfig(_ context.Context, _ *v1.RuntimeConfigRequest) (*v1.RuntimeConfigResponse, error) {
+	return &v1.RuntimeConfigResponse{
+		Linux: &v1.LinuxRuntimeConfiguration{
+			CgroupDriver: v1.CgroupDriver_SYSTEMD,
+		},
+	}, nil
+}
+
 func (s *RuntimeServer) Status(ctx context.Context, req *v1.StatusRequest) (*v1.StatusResponse, error) {
 	return &v1.StatusResponse{
 		Status: &v1.RuntimeStatus{

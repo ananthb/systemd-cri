@@ -53,6 +53,9 @@ pkgs.testers.nixosTest {
     machine.wait_for_file("/run/systemd-cri/cri.sock")
     cri("version")
 
+    with subtest("Report the systemd cgroup driver over CRI"):
+        assert cri("runtime-config").split() == ["cgroup", "driver:", "SYSTEMD"]
+
     with subtest("Create a pod sandbox backed by a running systemd unit"):
         pod_config = "/tmp/pod.json"
         write_config(pod_config, {
