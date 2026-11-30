@@ -56,50 +56,7 @@
           installPhase = "touch $out";
           doCheck = false;
         });
-        critestTest = pkgs.testers.nixosTest {
-          name = "systemd-cri-critest";
-          nodes.machine = { pkgs, ... }: {
-            environment.systemPackages = [
-              app
-              pkgs.cri-tools
-              pkgs.util-linux
-              pkgs.sqlite
-            ];
-            virtualisation.memorySize = 2048;
-            boot.supportedFilesystems = [ "overlay" ];
-          };
-          testScript = ''
-            machine.wait_for_unit("multi-user.target")
-
-            # 1. Start systemd-cri in the background
-            machine.execute("${app}/bin/systemd-cri --log-level debug >&2 &")
-            machine.wait_for_file("/run/systemd-cri/cri.sock")
-
-            # Define endpoints for crictl
-            endpoint = "unix:///run/systemd-cri/cri.sock"
-            crictl = f"crictl --runtime-endpoint {endpoint} --image-endpoint {endpoint}"
-            # 2. Run basic critest to ensure the server starts and responds
-            machine.succeed(f"{crictl} version")
-
-            # 3. Manually test Pod Sandbox lifecycle and verify .service unit
-            machine.log("Testing Pod Sandbox lifecycle...")
-            pod_id = machine.succeed(f"{crictl} runp <(echo '{{\"metadata\": {{\"name\": \"test-pod\", \"namespace\": \"default\"}}}}')").strip()
-            machine.log(f"Created pod: {pod_id}")
-
-            # Verify .service unit is running
-            machine.succeed(f"systemctl is-active cri-pod-{pod_id}.service")
-
-            # Verify sqlite3 database entry
-            machine.succeed(f"sqlite3 /var/lib/systemd-cri/state.db \"SELECT data FROM pods WHERE id='{pod_id}'\"")
-
-            # Cleanup
-            machine.succeed(f"{crictl} stopp {pod_id}")
-            machine.succeed(f"{crictl} rmp {pod_id}")
-
-            # Verify cleanup
-            machine.succeed(f"systemctl is-failed cri-pod-{pod_id}.service || ! systemctl is-active cri-pod-{pod_id}.service")
-          '';
-        };
+        integrationTest = import ./tests/integration.nix { inherit pkgs app; };
         version = if (self ? shortRev) then self.shortRev else "dev";
 
         # Build a release tarball for a given target
@@ -181,7 +138,7 @@
           gotest = app.overrideAttrs (_: {
             doCheck = true;
           });
-          critest = critestTest;
+          integration = integrationTest;
         };
       });
 }
