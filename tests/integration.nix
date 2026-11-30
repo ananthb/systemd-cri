@@ -63,7 +63,7 @@ pkgs.testers.nixosTest {
     with subtest("Pull an image from the VM-local registry"):
         machine.wait_for_open_port(5000)
         image_ref = "127.0.0.1:5000/systemd-cri-test:latest"
-        machine.succeed(f"skopeo copy --dest-tls-verify=false docker-archive:${image} docker://{image_ref}")
+        machine.succeed(f"skopeo copy --format oci --dest-tls-verify=false docker-archive:${image} docker://{image_ref}")
         cri("pull", image_ref)
         assert image_ref in image_tags()
 
