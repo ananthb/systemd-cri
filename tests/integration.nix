@@ -1,6 +1,10 @@
 { pkgs, app }:
 
 let
+  fixturePolicy = pkgs.writeText "fixture-policy.json" (builtins.toJSON {
+    default = [ { type = "reject"; } ];
+    transports.docker-archive."" = [ { type = "insecureAcceptAnything"; } ];
+  });
   image = pkgs.dockerTools.buildLayeredImage {
     name = "systemd-cri-test";
     tag = "latest";
@@ -61,9 +65,9 @@ pkgs.testers.nixosTest {
         assert json.loads(cri("inspectp", pod_id))["status"]["state"] == "SANDBOX_READY"
 
     with subtest("Pull an image from the VM-local registry"):
-        machine.wait_for_open_port(5000)
+        machine.wait_for_open_port(5000, "127.0.0.1", timeout=30)
         image_ref = "127.0.0.1:5000/systemd-cri-test:latest"
-        machine.succeed(f"skopeo copy --format oci --dest-tls-verify=false docker-archive:${image} docker://{image_ref}")
+        machine.succeed(f"skopeo --policy ${fixturePolicy} copy --format oci --dest-tls-verify=false docker-archive:${image} docker://{image_ref}")
         cri("pull", image_ref)
         assert image_ref in image_tags()
 
@@ -86,7 +90,7 @@ pkgs.testers.nixosTest {
         container_unit = f"cri-container-{container_id}.service"
         rootfs = f"/var/lib/systemd-cri/containers/{container_id}/rootfs"
         cri("start", container_id)
-        machine.wait_until_succeeds("grep -Fx container-started /var/log/test-pod/container.log")
+        machine.wait_until_succeeds("grep -Fx container-started /var/log/test-pod/container.log", timeout=30)
         machine.succeed(f"systemctl is-active {container_unit}")
         machine.succeed(f"mountpoint -q {rootfs}")
         assert json.loads(cri("inspect", container_id))["status"]["state"] == "CONTAINER_RUNNING"
