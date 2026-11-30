@@ -336,10 +336,9 @@ func (s *RuntimeServer) StartContainer(ctx context.Context, req *v1.StartContain
 		})
 	}
 	if container.LogPath != "" {
-		out := "append:" + container.LogPath
 		props = append(props,
-			coreosdbus.Property{Name: "StandardOutput", Value: gdbus.MakeVariant(out)},
-			coreosdbus.Property{Name: "StandardError", Value: gdbus.MakeVariant(out)},
+			coreosdbus.Property{Name: "StandardOutputFileToAppend", Value: gdbus.MakeVariant(container.LogPath)},
+			coreosdbus.Property{Name: "StandardErrorFileToAppend", Value: gdbus.MakeVariant(container.LogPath)},
 		)
 	}
 
