@@ -589,15 +589,18 @@ func buildEnv(env []string) []string {
 	return res
 }
 
-func mountOverlay(lower, upperBase, stateDir, containerID string) error {
+func mountOverlay(lower, mountPoint, stateDir, containerID string) error {
 	workDir := filepath.Join(stateDir, "containers", containerID, "work")
 	upperDir := filepath.Join(stateDir, "containers", containerID, "upper")
-	mountPoint := upperBase // The rootfsPath we created
 
 	if err := os.MkdirAll(workDir, 0755); err != nil {
 		return err
 	}
 	if err := os.MkdirAll(upperDir, 0755); err != nil {
+		return err
+	}
+
+	if err := os.MkdirAll(mountPoint, 0755); err != nil {
 		return err
 	}
 
