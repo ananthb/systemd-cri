@@ -38,6 +38,10 @@ pkgs.testers.nixosTest {
     def cri(*args):
         return machine.succeed(f"{crictl} {shlex.join(args)}").strip()
 
+    def image_tags():
+        images = json.loads(cri("images", "-o", "json")).get("images") or []
+        return {tag for image in images for tag in image.get("repoTags", [])}
+
     def write_config(path, config):
         machine.succeed(f"printf '%s' {shlex.quote(json.dumps(config))} > {path}")
 
@@ -61,13 +65,13 @@ pkgs.testers.nixosTest {
         image_ref = "127.0.0.1:5000/systemd-cri-test:latest"
         machine.succeed(f"skopeo copy --dest-tls-verify=false docker-archive:${image} docker://{image_ref}")
         cri("pull", image_ref)
-        assert image_ref in json.loads(cri("inspecti", image_ref))["status"]["repoTags"]
+        assert image_ref in image_tags()
 
     with subtest("Recover pod and image state after a daemon restart"):
         machine.succeed("systemctl restart systemd-cri.service")
         machine.wait_for_file("/run/systemd-cri/cri.sock")
         assert json.loads(cri("inspectp", pod_id))["status"]["state"] == "SANDBOX_READY"
-        assert image_ref in json.loads(cri("inspecti", image_ref))["status"]["repoTags"]
+        assert image_ref in image_tags()
 
     with subtest("Run a container from the image and clean up its unit and mount"):
         container_config = "/tmp/container.json"
@@ -101,6 +105,6 @@ pkgs.testers.nixosTest {
         machine.fail(f"systemctl is-active {pod_unit}")
         machine.fail(f"{crictl} inspectp {pod_id}")
         cri("rmi", image_ref)
-        machine.fail(f"{crictl} inspecti {image_ref}")
+        assert image_ref not in image_tags()
   '';
 }
