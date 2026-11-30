@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"syscall"
 
-	"k8s.io/client-go/tools/remotecommand"
+	"k8s.io/cri-streaming/pkg/streaming/remotecommand"
 
 	"go.calculon.tech/systemd-cri/internal/store"
 )

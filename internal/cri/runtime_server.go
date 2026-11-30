@@ -17,7 +17,7 @@ import (
 	gdbus "github.com/godbus/dbus/v5"
 	"k8s.io/apimachinery/pkg/util/uuid"
 	"k8s.io/cri-api/pkg/apis/runtime/v1"
-	"k8s.io/kubelet/pkg/cri/streaming"
+	"k8s.io/cri-streaming/pkg/streaming"
 
 	"go.calculon.tech/systemd-cri/internal/store"
 	"go.calculon.tech/systemd-cri/internal/systemd"
