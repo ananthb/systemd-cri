@@ -280,7 +280,7 @@ func toCRIImage(img *store.Image) *v1.Image {
 		Id:          img.ID,
 		RepoTags:    img.RepoTags,
 		RepoDigests: img.RepoDigests,
-		Size_:       img.Size,
+		Size:        img.Size,
 		Uid:         &v1.Int64Value{Value: uid},
 		Username:    defaultUsername(img.Username, uid),
 		Spec: &v1.ImageSpec{
