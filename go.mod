@@ -7,7 +7,7 @@ require (
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/google/go-containerregistry v0.22.1
 	github.com/opencontainers/umoci v0.6.0
-	google.golang.org/grpc v1.85.0
+	google.golang.org/grpc v1.85.1
 	k8s.io/apimachinery v0.37.3
 	k8s.io/cri-api v0.37.3
 	k8s.io/cri-streaming v0.37.3
